@@ -10,6 +10,8 @@ export interface CardData {
   dueDate: string
   column: ColumnId
   labels: string[]
+  /** Sort key within a column (ascending). */
+  position: number
   createdAt?: string
 }
 
@@ -17,6 +19,7 @@ export interface BoardData {
   id: string
   name: string
   createdAt: string
+  createdBy: string | null
 }
 
 export const COLUMNS: { id: ColumnId; label: string }[] = [

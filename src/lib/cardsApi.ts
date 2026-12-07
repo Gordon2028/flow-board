@@ -10,10 +10,11 @@ export interface CardRow {
   due_date: string | null
   column: ColumnId
   labels: string[] | null
+  position: number
   created_at: string
 }
 
-const COLUMNS_SQL = 'id,board_id,title,description,priority,due_date,column,labels,created_at'
+const COLUMNS_SQL = 'id,board_id,title,description,priority,due_date,column,labels,position,created_at'
 
 export const fromRow = (r: CardRow): CardData => ({
   id: r.id,
@@ -24,6 +25,7 @@ export const fromRow = (r: CardRow): CardData => ({
   dueDate: r.due_date ?? '',
   column: r.column,
   labels: r.labels ?? [],
+  position: r.position,
   createdAt: r.created_at,
 })
 
@@ -36,6 +38,7 @@ const toRow = (c: CardData) => ({
   due_date: c.dueDate || null,
   column: c.column,
   labels: c.labels,
+  position: c.position,
   ...(c.createdAt ? { created_at: c.createdAt } : {}),
 })
 
@@ -44,6 +47,7 @@ export async function fetchCards(boardId: string): Promise<CardData[]> {
     .from('cards')
     .select(COLUMNS_SQL)
     .eq('board_id', boardId)
+    .order('position', { ascending: true })
     .order('created_at', { ascending: true })
   if (error) throw error
   return (data as CardRow[]).map(fromRow)
@@ -55,20 +59,29 @@ export async function insertCards(cards: CardData[]) {
 }
 
 export async function updateCard(card: CardData) {
-  const { title, description, priority, due_date, column, labels } = toRow(card)
+  const { title, description, priority, due_date, column, labels, position } = toRow(card)
   const { error } = await supabase
     .from('cards')
-    .update({ title, description, priority, due_date, column, labels })
+    .update({ title, description, priority, due_date, column, labels, position })
     .eq('id', card.id)
   if (error) throw error
 }
 
-export async function moveCardTo(id: string, column: ColumnId) {
-  const { error } = await supabase.from('cards').update({ column }).eq('id', id)
+export async function moveCardTo(id: string, column: ColumnId, position: number) {
+  const { error } = await supabase.from('cards').update({ column, position }).eq('id', id)
   if (error) throw error
 }
 
 export async function removeCard(id: string) {
   const { error } = await supabase.from('cards').delete().eq('id', id)
   if (error) throw error
+}
+
+export async function countCards(boardId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('cards')
+    .select('id', { count: 'exact', head: true })
+    .eq('board_id', boardId)
+  if (error) throw error
+  return count ?? 0
 }

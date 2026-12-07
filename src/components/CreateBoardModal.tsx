@@ -4,10 +4,20 @@ import { Button, Field, Input, Modal } from './ui'
 interface Props {
   onCreate: (name: string) => Promise<void>
   onClose: () => void
+  /** Reused for renaming: override the heading, button label and starting name. */
+  title?: string
+  submitLabel?: string
+  initialName?: string
 }
 
-export default function CreateBoardModal({ onCreate, onClose }: Props) {
-  const [name, setName] = useState('')
+export default function CreateBoardModal({
+  onCreate,
+  onClose,
+  title = 'Create board',
+  submitLabel = 'Create',
+  initialName = '',
+}: Props) {
+  const [name, setName] = useState(initialName)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -20,20 +30,20 @@ export default function CreateBoardModal({ onCreate, onClose }: Props) {
       await onCreate(name.trim())
     } catch (err) {
       setError((err as Error).message)
-      setBusy(false)
     }
+    setBusy(false)
   }
 
   return (
     <Modal
-      title="Create board"
+      title={title}
       width={448}
       onClose={onClose}
       onSubmit={submit}
       footer={
         <div className="ui-modal-footer-actions">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={busy || !name.trim()}>Create</Button>
+          <Button type="submit" disabled={busy || !name.trim()}>{busy ? 'Saving…' : submitLabel}</Button>
         </div>
       }
     >

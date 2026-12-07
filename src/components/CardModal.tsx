@@ -1,33 +1,46 @@
 import './CardModal.css'
 import { useState, type FormEvent } from 'react'
 import { Button, Field, Input, Modal, Select, TagInput, Textarea } from './ui'
-import { PRIORITIES, type CardData, type Priority } from '../types'
+import { COLUMNS, PRIORITIES, type CardData, type ColumnId, type Priority } from '../types'
 import { PRESET_LABELS } from '../lib/labels'
 
-export type CardFormValues = Pick<CardData, 'title' | 'description' | 'priority' | 'dueDate' | 'labels'>
+export type CardFormValues = Pick<CardData, 'title' | 'description' | 'priority' | 'dueDate' | 'labels' | 'column'>
 
 interface Props {
   initial: CardFormValues | null
   /** Labels already used on this board, offered as one-click suggestions next to the presets. */
   boardLabels?: string[]
-  onSave: (values: CardFormValues) => void
+  /** Column preselected in the Status field (used when `initial` has none). */
+  defaultColumn?: ColumnId
+  /** May reject; the modal then stays open, keeps the user's input and shows the error. */
+  onSave: (values: CardFormValues) => Promise<void> | void
   onClose: () => void
   /** Only passed when editing an existing card. */
   onDelete?: () => void
 }
 
-export default function CardModal({ initial, boardLabels = [], onSave, onClose, onDelete }: Props) {
+export default function CardModal({ initial, boardLabels = [], defaultColumn = 'todo', onSave, onClose, onDelete }: Props) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
   const [priority, setPriority] = useState<Priority>(initial?.priority ?? 'Medium')
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? '')
   const [labels, setLabels] = useState<string[]>(initial?.labels ?? [])
+  const [column, setColumn] = useState<ColumnId>(initial?.column ?? defaultColumn)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const suggestions = [...new Set([...PRESET_LABELS, ...boardLabels])]
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!title.trim()) return
-    onSave({ title: title.trim(), description: description.trim(), priority, dueDate, labels })
+    if (!title.trim() || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await onSave({ title: title.trim(), description: description.trim(), priority, dueDate, labels, column })
+    } catch (err) {
+      setError((err as Error).message || 'Could not save the card.')
+      setBusy(false)
+    }
   }
 
   return (
@@ -44,7 +57,7 @@ export default function CardModal({ initial, boardLabels = [], onSave, onClose, 
           )}
           <div className="ui-modal-footer-actions">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button type="submit">Save</Button>
+            <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
           </div>
         </>
       }
@@ -60,6 +73,13 @@ export default function CardModal({ initial, boardLabels = [], onSave, onClose, 
         <TagInput value={labels} onChange={setLabels} suggestions={suggestions} />
       </div>
       <div className="card-modal-row">
+        <Field label="Status" variant="small">
+          <Select value={column} onChange={(e) => setColumn(e.target.value as ColumnId)}>
+            {COLUMNS.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </Select>
+        </Field>
         <Field label="Priority" variant="small">
           <Select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
             {PRIORITIES.map((p) => (
@@ -71,6 +91,7 @@ export default function CardModal({ initial, boardLabels = [], onSave, onClose, 
           <Input type="date" className="card-modal-date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
         </Field>
       </div>
+      {error && <p className="form-error" role="alert">{error} Your changes are still here, so you can try again.</p>}
     </Modal>
   )
 }

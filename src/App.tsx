@@ -13,10 +13,11 @@ export default function App() {
   const route = useRoute()
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setReady(true)
-    })
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .catch(() => setSession(null))
+      .finally(() => setReady(true))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
@@ -31,5 +32,5 @@ export default function App() {
   if (route.name === 'board') {
     return <BoardView key={route.id} boardId={route.id} email={email} onSignOut={signOut} />
   }
-  return <BoardsPage email={email} onSignOut={signOut} />
+  return <BoardsPage email={email} userId={session.user.id} onSignOut={signOut} />
 }
