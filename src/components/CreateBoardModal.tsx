@@ -48,7 +48,7 @@ export default function CreateBoardModal({
       }
     >
       <Field label="Board name">
-        <Input autoFocus required placeholder="e.g. Product Roadmap" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input autoFocus required maxLength={80} placeholder="e.g. Product Roadmap" value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
       {error && <p className="form-error" role="alert">{error}</p>}
     </Modal>

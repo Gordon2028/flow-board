@@ -63,10 +63,10 @@ export default function CardModal({ initial, boardLabels = [], defaultColumn = '
       }
     >
       <Field label="Name">
-        <Input autoFocus required placeholder="Enter card name..." value={title} onChange={(e) => setTitle(e.target.value)} />
+        <Input autoFocus required maxLength={200} placeholder="Enter card name..." value={title} onChange={(e) => setTitle(e.target.value)} />
       </Field>
       <Field label="Description" variant="small">
-        <Textarea placeholder="Add a description..." value={description} onChange={(e) => setDescription(e.target.value)} />
+        <Textarea maxLength={5000} placeholder="Add a description..." value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
       <div className="ui-field ui-field-small">
         <span className="ui-field-label">Labels</span>

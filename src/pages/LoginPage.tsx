@@ -54,7 +54,7 @@ export default function LoginPage() {
             <Input type="email" required autoFocus placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Field label="Password">
-            <Input type="password" required minLength={6} placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input type="password" required minLength={8} placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
           {error && <p className="form-error" role="alert">{error}</p>}
           {notice && <p className="form-notice">{notice}</p>}
