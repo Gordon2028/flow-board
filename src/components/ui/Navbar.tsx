@@ -7,9 +7,11 @@ import './Navbar.css'
 interface PrimaryProps {
   email: string
   onSignOut: () => void
+  /** Marks the matching nav link as the current page. */
+  current?: 'boards'
 }
 
-export function Navbar({ email, onSignOut }: PrimaryProps) {
+export function Navbar({ email, onSignOut, current }: PrimaryProps) {
   return (
     <header className="ui-navbar">
       <div className="ui-navbar-left">
@@ -17,7 +19,11 @@ export function Navbar({ email, onSignOut }: PrimaryProps) {
           <Logo />
           <span>FlowBoard</span>
         </a>
-        <a href="#/" className="ui-navbar-link">Boards</a>
+        <nav aria-label="Main">
+          <a href="#/" className="ui-navbar-link" aria-current={current === 'boards' ? 'page' : undefined}>
+            Boards
+          </a>
+        </nav>
       </div>
       <div className="ui-navbar-right">
         <Avatar name={email} />
@@ -38,17 +44,21 @@ export function SubNavbar({ title, meta, onRename }: SecondaryProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(title)
   const cancelled = useRef(false)
+  const titleButton = useRef<HTMLButtonElement>(null)
 
   const finish = () => {
     setEditing(false)
+    requestAnimationFrame(() => titleButton.current?.focus())
     const name = draft.trim()
     if (!cancelled.current && name && name !== title) onRename?.(name)
   }
 
   return (
     <div className="ui-subnav">
-      <a href="#/" className="ui-subnav-crumb">Boards</a>
-      <span className="ui-subnav-sep">/</span>
+      <nav aria-label="Breadcrumb" className="ui-subnav-nav">
+        <a href="#/" className="ui-subnav-crumb">Boards</a>
+        <span className="ui-subnav-sep" aria-hidden="true">/</span>
+      </nav>
       {editing ? (
         <input
           className="ui-subnav-edit"
@@ -70,8 +80,10 @@ export function SubNavbar({ title, meta, onRename }: SecondaryProps) {
       ) : onRename ? (
         <h1>
           <button
+            ref={titleButton}
             type="button"
             className="ui-subnav-title"
+            aria-label={`Rename board ${title}`}
             title="Click to rename"
             onClick={() => {
               cancelled.current = false

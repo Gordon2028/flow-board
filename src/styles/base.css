@@ -16,3 +16,15 @@ a { color: inherit; text-decoration: none; }
 .status { padding: var(--space-6); color: var(--color-text-muted); }
 .form-error { color: var(--color-danger); font-size: var(--font-size-sm); }
 .form-notice { color: var(--color-priority-low); font-size: var(--font-size-sm); }
+
+html { scroll-padding-bottom: 96px; } /* keep focused elements clear of the toast stack (WCAG 2.4.11) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: var(--space-2); top: -100px; z-index: 100; padding: var(--space-2) var(--space-4); background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-primary); border-radius: var(--radius-md); }
+.skip-link:focus { top: var(--space-2); }
+main:focus { outline: none; }
+.fatal { max-width: 560px; margin: 0 auto; padding: var(--space-8) var(--space-6); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.fatal h1 { font-size: var(--font-size-xl); line-height: var(--line-height-xl); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .toast-bar { display: none; }
+}

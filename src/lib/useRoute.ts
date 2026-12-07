@@ -8,7 +8,8 @@ export type Route =
 function parse(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/'
   const board = path.match(/^\/boards\/([^/]+)$/)
-  if (board) return { name: 'board', id: decodeURIComponent(board[1]) }
+  const boardId = board?.[1]
+  if (boardId) return { name: 'board', id: decodeURIComponent(boardId) }
   if (path === '/design-system') return { name: 'design-system' }
   return { name: 'boards' }
 }

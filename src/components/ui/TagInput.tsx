@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
 import Tag from './Tag'
+import { announce } from '../../lib/announce'
 import { MAX_LABELS, normalizeLabel } from '../../lib/labels'
 import './TagInput.css'
 
@@ -22,13 +23,19 @@ export default function TagInput({ value, onChange, suggestions = [], max = MAX_
       const label = normalizeLabel(part)
       if (label && next.length < max && !next.includes(label)) next.push(label)
     }
-    if (next.length !== value.length) onChange(next)
+    if (next.length !== value.length) {
+      onChange(next)
+      announce(`Added label ${next.slice(value.length).join(', ')}`)
+    }
   }
   const commit = () => {
     add(draft)
     setDraft('')
   }
-  const remove = (label: string) => onChange(value.filter((l) => l !== label))
+  const remove = (label: string) => {
+    onChange(value.filter((l) => l !== label))
+    announce(`Removed label ${label}`)
+  }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' || e.key === ',') {
@@ -53,7 +60,7 @@ export default function TagInput({ value, onChange, suggestions = [], max = MAX_
         ))}
         <input
           className="ui-taginput-field"
-          aria-label="Add a label"
+          aria-label="Add labels"
           placeholder={full ? `Up to ${max} labels` : value.length ? '' : 'Add a label…'}
           value={draft}
           disabled={full}
@@ -63,7 +70,7 @@ export default function TagInput({ value, onChange, suggestions = [], max = MAX_
         />
       </div>
       {!full && available.length > 0 && (
-        <div className="ui-taginput-suggestions" aria-label="Suggested labels">
+        <div className="ui-taginput-suggestions" role="group" aria-label="Suggested labels">
           {available.map((s) => (
             <Tag key={s} label={s} onClick={() => add(s)} />
           ))}

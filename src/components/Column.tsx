@@ -1,7 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { Button, Icon, Input } from './ui'
 import type { CardData, ColumnId } from '../types'
-import Card from './Card'
+import Card, { type Reorder } from './Card'
 import './Column.css'
 
 interface Props {
@@ -15,6 +15,7 @@ interface Props {
   onQuickAdd: (column: ColumnId, title: string) => void
   onOpen: (card: CardData) => void
   onMove: (card: CardData, column: ColumnId) => void
+  onReorder: (card: CardData, direction: Reorder) => void
   /** True while a search is active, so the empty state says "no matches". */
   filtering?: boolean
 }
@@ -28,18 +29,22 @@ export default function Column({
   onQuickAdd,
   onOpen,
   onMove,
+  onReorder,
   filtering = false,
 }: Props) {
   const [over, setOver] = useState(false)
   const [dropIndex, setDropIndex] = useState<number | null>(null)
   const [draft, setDraft] = useState('')
-  const listRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const headingId = useId()
 
   const indexFromPointer = (y: number) => {
     const els = listRef.current?.querySelectorAll<HTMLElement>('.task-card') ?? []
     let i = 0
     for (; i < els.length; i++) {
-      const r = els[i].getBoundingClientRect()
+      const el = els[i]
+      if (!el) break
+      const r = el.getBoundingClientRect()
       if (y < r.top + r.height / 2) break
     }
     return i
@@ -57,6 +62,7 @@ export default function Column({
     <section
       className={`status-column${over ? ' is-over' : ''}`}
       data-testid={`column-${id}`}
+      aria-labelledby={headingId}
       onDragOver={(e) => {
         e.preventDefault()
         e.dataTransfer.dropEffect = 'move'
@@ -79,8 +85,13 @@ export default function Column({
       }}
     >
       <header className="status-column-header">
-        <h3>{label}</h3>
-        <span className="status-column-count">{cards.length}</span>
+        <h2 id={headingId}>{label}</h2>
+        <span className="status-column-count">
+          <span aria-hidden="true">{cards.length}</span>
+          <span className="sr-only">
+            {cards.length} {cards.length === 1 ? 'card' : 'cards'}
+          </span>
+        </span>
       </header>
       {cards.length === 0 ? (
         <div className="status-column-empty">
@@ -88,15 +99,15 @@ export default function Column({
           <p>{filtering ? 'No matching cards' : 'Drop a card here or add one below'}</p>
         </div>
       ) : (
-        <div className="status-column-cards" ref={listRef}>
+        <ul className="status-column-cards" ref={listRef}>
           {cards.map((c, i) => (
-            <div key={c.id} className="status-column-slot">
+            <li key={c.id} className="status-column-slot">
               {dropIndex === i && <div className="drop-indicator" />}
-              <Card card={c} onOpen={onOpen} onMove={onMove} />
-            </div>
+              <Card card={c} index={i} count={cards.length} onOpen={onOpen} onMove={onMove} onReorder={onReorder} />
+              {dropIndex === cards.length && i === cards.length - 1 && <div className="drop-indicator" />}
+            </li>
           ))}
-          {dropIndex === cards.length && <div className="drop-indicator" />}
-        </div>
+        </ul>
       )}
       <form className="status-column-quick" onSubmit={submitQuick}>
         <Input

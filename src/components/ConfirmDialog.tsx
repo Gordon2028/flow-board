@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Button, Modal } from './ui'
 
 interface Props {
@@ -9,10 +10,12 @@ interface Props {
 }
 
 export default function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel }: Props) {
+  const messageId = useId()
   return (
     <Modal
       title={title}
       role="alertdialog"
+      describedBy={messageId}
       width={420}
       onClose={onCancel}
       footer={
@@ -22,7 +25,7 @@ export default function ConfirmDialog({ title, message, confirmLabel, onConfirm,
         </div>
       }
     >
-      <p style={{ wordBreak: 'break-word' }}>{message}</p>
+      <p id={messageId} style={{ wordBreak: 'break-word' }}>{message}</p>
     </Modal>
   )
 }

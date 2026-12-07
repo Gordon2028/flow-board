@@ -1,10 +1,15 @@
 import './CardModal.css'
-import { useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { Button, Field, Input, Modal, Select, TagInput, Textarea } from './ui'
+import ConfirmDialog from './ConfirmDialog'
 import { COLUMNS, PRIORITIES, type CardData, type ColumnId, type Priority } from '../types'
 import { PRESET_LABELS } from '../lib/labels'
+import { getErrorMessage } from '../lib/errors'
 
 export type CardFormValues = Pick<CardData, 'title' | 'description' | 'priority' | 'dueDate' | 'labels' | 'column'>
+
+const isPriority = (v: string): v is Priority => PRIORITIES.some((p) => p === v)
+const isColumn = (v: string): v is ColumnId => COLUMNS.some((c) => c.id === v)
 
 interface Props {
   initial: CardFormValues | null
@@ -27,71 +32,126 @@ export default function CardModal({ initial, boardLabels = [], defaultColumn = '
   const [labels, setLabels] = useState<string[]>(initial?.labels ?? [])
   const [column, setColumn] = useState<ColumnId>(initial?.column ?? defaultColumn)
   const [busy, setBusy] = useState(false)
+  const [titleError, setTitleError] = useState('')
   const [error, setError] = useState('')
+  const [discarding, setDiscarding] = useState(false)
+  const titleRef = useRef<HTMLInputElement>(null)
+  const labelsId = useId()
   const suggestions = [...new Set([...PRESET_LABELS, ...boardLabels])]
+  const editing = Boolean(onDelete)
+
+  const dirty =
+    title !== (initial?.title ?? '') ||
+    description !== (initial?.description ?? '') ||
+    priority !== (initial?.priority ?? 'Medium') ||
+    dueDate !== (initial?.dueDate ?? '') ||
+    column !== (initial?.column ?? defaultColumn) ||
+    labels.join('\n') !== (initial?.labels ?? []).join('\n')
+
+  /** Closing with unsaved edits asks first, so a stray Escape or click doesn't lose a long description. */
+  const requestClose = () => {
+    if (busy) return
+    if (dirty) setDiscarding(true)
+    else onClose()
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || busy) return
+    if (busy) return
+    if (!title.trim()) {
+      setTitleError('Enter a card name.')
+      titleRef.current?.focus()
+      return
+    }
     setBusy(true)
+    setTitleError('')
     setError('')
     try {
       await onSave({ title: title.trim(), description: description.trim(), priority, dueDate, labels, column })
     } catch (err) {
-      setError((err as Error).message || 'Could not save the card.')
+      setError(getErrorMessage(err, 'Could not save the card.'))
       setBusy(false)
     }
   }
 
   return (
-    <Modal
-      title="Card"
-      onClose={onClose}
-      onSubmit={submit}
-      footer={
-        <>
-          {onDelete && (
-            <Button variant="text-danger" onClick={onDelete}>
-              Delete card
-            </Button>
-          )}
-          <div className="ui-modal-footer-actions">
-            <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
-          </div>
-        </>
-      }
-    >
-      <Field label="Name">
-        <Input autoFocus required maxLength={200} placeholder="Enter card name..." value={title} onChange={(e) => setTitle(e.target.value)} />
-      </Field>
-      <Field label="Description" variant="small">
-        <Textarea maxLength={5000} placeholder="Add a description..." value={description} onChange={(e) => setDescription(e.target.value)} />
-      </Field>
-      <div className="ui-field ui-field-small">
-        <span className="ui-field-label">Labels</span>
-        <TagInput value={labels} onChange={setLabels} suggestions={suggestions} />
-      </div>
-      <div className="card-modal-row">
-        <Field label="Status" variant="small">
-          <Select value={column} onChange={(e) => setColumn(e.target.value as ColumnId)}>
-            {COLUMNS.map((c) => (
-              <option key={c.id} value={c.id}>{c.label}</option>
-            ))}
-          </Select>
+    <>
+      <Modal
+        title={editing ? 'Edit card' : 'New card'}
+        onClose={requestClose}
+        onSubmit={submit}
+        footer={
+          <>
+            {onDelete && (
+              <Button variant="text-danger" disabled={busy} onClick={onDelete}>
+                Delete card
+              </Button>
+            )}
+            <div className="ui-modal-footer-actions">
+              <Button variant="ghost" disabled={busy} onClick={requestClose}>Cancel</Button>
+              <Button type="submit" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save' : 'Add card'}</Button>
+            </div>
+          </>
+        }
+      >
+        <Field label="Name" required error={titleError}>
+          <Input
+            ref={titleRef}
+            autoFocus
+            required
+            maxLength={200}
+            placeholder="Enter card name..."
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
         </Field>
-        <Field label="Priority" variant="small">
-          <Select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
-            {PRIORITIES.map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </Select>
+        <Field label="Description" variant="small">
+          <Textarea maxLength={5000} placeholder="Add a description..." value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
-        <Field label="Due Date" variant="small">
-          <Input type="date" className="card-modal-date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-        </Field>
-      </div>
-      {error && <p className="form-error" role="alert">{error} Your changes are still here, so you can try again.</p>}
-    </Modal>
+        <div className="ui-field ui-field-small" role="group" aria-labelledby={labelsId}>
+          <span id={labelsId} className="ui-field-label">Labels</span>
+          <TagInput value={labels} onChange={setLabels} suggestions={suggestions} />
+        </div>
+        <div className="card-modal-row">
+          <Field label="Status" variant="small">
+            <Select
+              value={column}
+              onChange={(e) => {
+                if (isColumn(e.target.value)) setColumn(e.target.value)
+              }}
+            >
+              {COLUMNS.map((c) => (
+                <option key={c.id} value={c.id}>{c.label}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Priority" variant="small">
+            <Select
+              value={priority}
+              onChange={(e) => {
+                if (isPriority(e.target.value)) setPriority(e.target.value)
+              }}
+            >
+              {PRIORITIES.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Due Date" variant="small">
+            <Input type="date" className="card-modal-date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+          </Field>
+        </div>
+        {error && <p className="form-error" role="alert">{error} Your changes are still here, so you can try again.</p>}
+      </Modal>
+      {discarding && (
+        <ConfirmDialog
+          title="Discard changes?"
+          message="You have unsaved changes to this card."
+          confirmLabel="Discard"
+          onConfirm={onClose}
+          onCancel={() => setDiscarding(false)}
+        />
+      )}
+    </>
   )
 }

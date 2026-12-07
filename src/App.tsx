@@ -1,11 +1,30 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { useRoute } from './lib/useRoute'
+import Announcer from './components/Announcer'
 import LoginPage from './pages/LoginPage'
 import BoardsPage from './pages/BoardsPage'
 import BoardView from './pages/BoardView'
-import DesignSystemPage from './pages/DesignSystemPage'
+
+// The design-system showcase is a development tool; it is not shipped to or reachable in production builds.
+const DesignSystemPage = import.meta.env.DEV ? lazy(() => import('./pages/DesignSystemPage')) : null
+
+function SkipLink() {
+  return (
+    <a
+      href="#main-content"
+      className="skip-link"
+      onClick={(e) => {
+        // Hash routing owns the URL hash, so move focus manually instead of navigating.
+        e.preventDefault()
+        document.getElementById('main-content')?.focus()
+      }}
+    >
+      Skip to main content
+    </a>
+  )
+}
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -13,24 +32,53 @@ export default function App() {
   const route = useRoute()
 
   useEffect(() => {
+    let active = true
     supabase.auth
       .getSession()
-      .then(({ data }) => setSession(data.session))
-      .catch(() => setSession(null))
-      .finally(() => setReady(true))
+      .then(({ data }) => active && setSession(data.session))
+      .catch(() => active && setSession(null))
+      .finally(() => active && setReady(true))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
-    return () => data.subscription.unsubscribe()
+    return () => {
+      active = false
+      data.subscription.unsubscribe()
+    }
   }, [])
 
-  if (route.name === 'design-system') return <DesignSystemPage />
-  if (!ready) return <p className="status">Loading…</p>
-  if (!session) return <LoginPage />
-
-  const email = session.user.email ?? ''
-  const signOut = () => void supabase.auth.signOut()
-
-  if (route.name === 'board') {
-    return <BoardView key={route.id} boardId={route.id} email={email} onSignOut={signOut} />
+  const signOut = () => {
+    supabase.auth.signOut().catch((e: unknown) => console.error('Sign out failed', e))
   }
-  return <BoardsPage email={email} userId={session.user.id} onSignOut={signOut} />
+
+  let page
+  if (DesignSystemPage && route.name === 'design-system') {
+    page = (
+      <Suspense fallback={<p className="status" role="status">Loading…</p>}>
+        <DesignSystemPage />
+      </Suspense>
+    )
+  } else if (!ready) {
+    page = (
+      <main id="main-content" tabIndex={-1}>
+        <p className="status" role="status">Loading…</p>
+      </main>
+    )
+  } else if (!session) {
+    page = <LoginPage />
+  } else {
+    const email = session.user.email ?? ''
+    page =
+      route.name === 'board' ? (
+        <BoardView key={route.id} boardId={route.id} email={email} onSignOut={signOut} />
+      ) : (
+        <BoardsPage email={email} userId={session.user.id} onSignOut={signOut} />
+      )
+  }
+
+  return (
+    <>
+      <SkipLink />
+      {page}
+      <Announcer />
+    </>
+  )
 }

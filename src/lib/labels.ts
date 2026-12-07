@@ -15,7 +15,8 @@ export function normalizeLabel(raw: string): string {
 
 /** Stable 1..6 color index: presets get fixed colors, other labels hash to one. */
 export function labelTone(label: string): number {
-  if (label in PRESET_TONES) return PRESET_TONES[label]
+  const preset = PRESET_TONES[label]
+  if (preset !== undefined) return preset
   let h = 0
   for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   return (h % TONE_COUNT) + 1

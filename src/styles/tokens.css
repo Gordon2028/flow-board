@@ -6,20 +6,23 @@
   --color-accent: #8a38f5;
   --color-accent-contrast: #ffffff;
   --color-text: #0a0a0a;
-  --color-text-muted: #717182;
+  --color-text-muted: #5f5f73; /* 5.1:1 on bg-subtle, 5.1:1 on bg-focus */
   --color-border: rgba(0, 0, 0, 0.1);
+  --color-border-control: #767676; /* 4.5:1 on white; form control outlines need >= 3:1 (WCAG 1.4.11) */
+  --color-border-hover: rgba(0, 0, 0, 0.25);
   --color-surface: #ffffff;
   --color-bg-app: #f9fafb;
   --color-bg-subtle: #f3f4f6;
   --color-bg-focus: #e0e7ff;
   --color-danger: #d4183d;
   --color-danger-contrast: #ffffff;
-  --color-avatar: #6366f1;
+  --color-avatar: #4f46e5;
+  --color-avatar-contrast: #ffffff;
   --color-overdue: #d4183d;
   --color-overdue-bg: #fef2f2;
   --color-overdue-border: rgba(212, 24, 61, 0.4);
   --color-overlay: rgba(0, 0, 0, 0.5);
-  --color-priority-high: #d4183d;
+  --color-priority-high: #b4132f;
   --color-priority-medium: #b45309;
   --color-priority-low: #15803d;
   --color-priority-high-bg: #fee2e2;
@@ -40,6 +43,7 @@
   --tag-6-fg: #be185d;
   --color-toast-bg: #0a0a0a;
   --color-toast-text: #ffffff;
+  --color-toast-accent: #7dd3fc;
 
   /* Typography */
   --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;

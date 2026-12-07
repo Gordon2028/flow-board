@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { COLUMNS, type BoardData, type CardData, type ColumnId } from '../types'
 import { supabase } from '../lib/supabase'
 import { fetchBoard, renameBoard } from '../lib/boardsApi'
@@ -10,7 +10,12 @@ import { collectLabels, matchesLabels } from '../lib/labels'
 import Column from '../components/Column'
 import CardModal, { type CardFormValues } from '../components/CardModal'
 import ConfirmDialog from '../components/ConfirmDialog'
-import ToastStack, { type ToastItem } from '../components/ToastStack'
+import ToastStack from '../components/ToastStack'
+import type { Reorder } from '../components/Card'
+import { useToasts } from '../hooks/useToasts'
+import { getErrorMessage } from '../lib/errors'
+import { announce } from '../lib/announce'
+import { usePageTitle } from '../lib/usePageTitle'
 import './pages.css'
 
 type ModalState = { mode: 'new'; column: ColumnId; title: string } | { mode: 'edit'; card: CardData } | null
@@ -29,50 +34,56 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
   const [loadError, setLoadError] = useState('')
   const [modal, setModal] = useState<ModalState>(null)
   const [pendingDelete, setPendingDelete] = useState<CardData | null>(null)
-  const [toasts, setToasts] = useState<ToastItem[]>([])
+  const { toasts, push, dismiss, showError } = useToasts()
   const [query, setQuery] = useState('')
   const [selectedLabels, setSelectedLabels] = useState<string[]>([])
   const deletedRef = useRef(new Map<string, CardData>())
 
-  const dismissToast = useCallback((id: string) => {
-    setToasts((ts) => ts.filter((t) => t.id !== id))
-    deletedRef.current.delete(id)
-  }, [])
+  const loadRequest = useRef(0)
+  usePageTitle(board?.name ?? 'Board')
 
-  const showError = useCallback((message: string, retry?: () => void) => {
-    setToasts((ts) => [
-      ...ts,
-      { id: crypto.randomUUID(), message, kind: 'error', action: retry && { label: 'Retry', run: retry } },
-    ])
-  }, [])
+  const dismissToast = useCallback(
+    (id: string) => {
+      dismiss(id)
+      deletedRef.current.delete(id)
+    },
+    [dismiss],
+  )
+
+  /** After a card moves, put keyboard focus back on it (its old DOM node is gone). */
+  const focusCard = (id: string) =>
+    setTimeout(() => document.querySelector<HTMLElement>(`[data-card-id="${id}"] .task-card-open`)?.focus(), 0)
 
   /** Re-fetch cards (used after a failed write to drop optimistic changes). */
   const reload = useCallback(async () => {
     try {
       setCards(await fetchCards(boardId))
     } catch (e) {
-      showError(`Couldn’t refresh the board. ${(e as Error).message}`)
+      showError(`Couldn’t refresh the board. ${getErrorMessage(e)}`)
     }
   }, [boardId, showError])
 
   /** Initial load of the board and its cards, with an inline Retry if it fails. */
   const loadAll = useCallback(async () => {
+    const request = ++loadRequest.current
     setLoading(true)
     setLoadError('')
     try {
       const [b, cs] = await Promise.all([fetchBoard(boardId), fetchCards(boardId)])
+      if (request !== loadRequest.current) return // a newer load (or unmount) superseded this one
       if (b) setBoard(b)
       else setMissing(true)
       setCards(cs)
     } catch (e) {
-      setLoadError((e as Error).message)
+      if (request === loadRequest.current) setLoadError(getErrorMessage(e))
     } finally {
-      setLoading(false)
+      if (request === loadRequest.current) setLoading(false)
     }
   }, [boardId])
 
   useEffect(() => {
     void loadAll()
+    let wasSubscribed = false
 
     const channel = supabase
       .channel(`cards-${boardId}`)
@@ -91,19 +102,24 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
           }
         },
       )
-      .subscribe()
+      .subscribe((status) => {
+        // After a dropped connection comes back, re-sync so no change is missed.
+        if (status === 'SUBSCRIBED' && wasSubscribed) void reload()
+        if (status === 'SUBSCRIBED') wasSubscribed = true
+      })
 
     return () => {
+      loadRequest.current++ // ignore any load still in flight
       supabase.removeChannel(channel)
     }
-  }, [boardId, loadAll])
+  }, [boardId, loadAll, reload])
 
   /** Runs a write; on failure shows an error toast (with Retry) and re-syncs from the server. */
   const run = async (op: () => Promise<void>, retry?: () => void) => {
     try {
       await op()
     } catch (e) {
-      showError((e as Error).message, retry)
+      showError(getErrorMessage(e), retry)
       await reload()
     }
   }
@@ -123,8 +139,23 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
     placeCard(id, column, positionBetween(rest[at - 1]?.position, rest[at]?.position))
   }
 
-  const moveToColumn = (card: CardData, column: ColumnId) =>
+  const moveToColumn = (card: CardData, column: ColumnId) => {
     placeCard(card.id, column, endPosition(cards.filter((c) => c.column === column && c.id !== card.id)))
+    announce(`Moved “${card.title}” to ${COLUMNS.find((c) => c.id === column)?.label ?? column}`)
+    focusCard(card.id)
+  }
+
+  /** Keyboard/menu alternative to dragging within a column (WCAG 2.5.7). */
+  const reorderCard = (card: CardData, direction: Reorder) => {
+    const list = visibleCards.filter((c) => c.column === card.column)
+    const cur = list.findIndex((c) => c.id === card.id)
+    if (cur === -1) return
+    const target = direction === 'top' ? 0 : direction === 'up' ? cur - 1 : cur + 2
+    dropCard(card.id, card.column, target)
+    const newIndex = direction === 'top' ? 0 : direction === 'up' ? cur - 1 : cur + 1
+    announce(`Moved “${card.title}” ${direction === 'top' ? 'to the top' : direction}. Position ${newIndex + 1} of ${list.length}.`)
+    focusCard(card.id)
+  }
 
   const addCard = (card: CardData) => {
     setCards((cs) => (cs.some((c) => c.id === card.id) ? cs : [...cs, card]))
@@ -152,10 +183,7 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
       const card = pendingDelete
       deleteCard(card.id)
       deletedRef.current.set(card.id, card)
-      setToasts((ts) => [
-        ...ts,
-        { id: card.id, message: `Deleted "${card.title}"`, action: { label: 'Undo', run: () => undoDelete(card.id) } },
-      ])
+      push({ id: card.id, message: `Deleted "${card.title}"`, action: { label: 'Undo', run: () => undoDelete(card.id) } })
     }
     setPendingDelete(null)
   }
@@ -193,18 +221,21 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
     setBoard((b) => (b ? { ...b, name } : b))
     renameBoard(boardId, name).catch((e: Error) => {
       setBoard(prev)
-      showError(`Couldn’t rename the board. ${e.message}`, () => renameThisBoard(name))
+      showError(`Couldn’t rename the board. ${getErrorMessage(e)}`, () => renameThisBoard(name))
     })
   }
 
-  const boardLabels = collectLabels(cards)
+  const boardLabels = useMemo(() => collectLabels(cards), [cards])
   // Ignore selected labels that no longer exist on the board (e.g. after a card was edited or deleted).
   const activeLabels = selectedLabels.filter((l) => boardLabels.includes(l))
   const filtering = query.trim() !== '' || activeLabels.length > 0
-  const sortedCards = sortCards(cards)
-  const visibleCards = filtering
-    ? sortedCards.filter((c) => matchesQuery(c, query) && matchesLabels(c, activeLabels))
-    : sortedCards
+  const sortedCards = useMemo(() => sortCards(cards), [cards])
+  const visibleCards = useMemo(
+    () =>
+      filtering ? sortedCards.filter((c) => matchesQuery(c, query) && matchesLabels(c, activeLabels)) : sortedCards,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- activeLabels is derived from selectedLabels + boardLabels
+    [sortedCards, filtering, query, selectedLabels, boardLabels],
+  )
   const visibleCount = visibleCards.length
   const toggleLabel = (l: string) =>
     setSelectedLabels((sel) => (sel.includes(l) ? sel.filter((x) => x !== l) : [...sel, l]))
@@ -213,7 +244,9 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
     return (
       <div className="page">
         <Navbar email={email} onSignOut={onSignOut} />
-        <p className="status">Board not found. <a href="#/" className="link">Back to boards</a></p>
+        <main id="main-content" tabIndex={-1}>
+          <p className="status">Board not found. <a href="#/" className="link">Back to boards</a></p>
+        </main>
       </div>
     )
   }
@@ -222,7 +255,7 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
     <div className="page">
       <Navbar email={email} onSignOut={onSignOut} />
       <SubNavbar title={board?.name ?? '…'} meta={`${COLUMNS.length} columns`} onRename={board ? renameThisBoard : undefined} />
-      <main className="board-main">
+      <main className="board-main" id="main-content" tabIndex={-1}>
         <div className="board-toolbar">
           <SearchInput
             aria-label="Search cards"
@@ -249,7 +282,7 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
           )}
         </div>
         {loading ? (
-          <p className="status">Loading board…</p>
+          <p className="status" role="status">Loading board…</p>
         ) : loadError ? (
           <div className="status status-error" role="alert">
             <p>Couldn’t load this board. {loadError}</p>
@@ -269,6 +302,7 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
                 onQuickAdd={quickAdd}
                 onOpen={(card) => setModal({ mode: 'edit', card })}
                 onMove={moveToColumn}
+                onReorder={reorderCard}
               />
             ))}
           </div>

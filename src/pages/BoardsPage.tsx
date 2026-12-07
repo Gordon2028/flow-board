@@ -13,7 +13,10 @@ import { boardPath, navigate } from '../lib/useRoute'
 import { Button, Icon, Navbar } from '../components/ui'
 import CreateBoardModal from '../components/CreateBoardModal'
 import ConfirmDialog from '../components/ConfirmDialog'
-import ToastStack, { type ToastItem } from '../components/ToastStack'
+import ToastStack from '../components/ToastStack'
+import { useToasts } from '../hooks/useToasts'
+import { getErrorMessage } from '../lib/errors'
+import { usePageTitle } from '../lib/usePageTitle'
 import type { BoardData } from '../types'
 import './pages.css'
 
@@ -33,21 +36,15 @@ export default function BoardsPage({ email, userId, onSignOut }: Props) {
   const [creating, setCreating] = useState(false)
   const [renaming, setRenaming] = useState<BoardData | null>(null)
   const [deleting, setDeleting] = useState<{ board: BoardData; cards: number } | null>(null)
-  const [toasts, setToasts] = useState<ToastItem[]>([])
-
-  const dismissToast = useCallback((id: string) => setToasts((ts) => ts.filter((t) => t.id !== id)), [])
-  const showError = (message: string, retry?: () => void) =>
-    setToasts((ts) => [
-      ...ts,
-      { id: crypto.randomUUID(), message, kind: 'error', action: retry && { label: 'Retry', run: retry } },
-    ])
+  const { toasts, dismiss: dismissToast, showError } = useToasts()
+  usePageTitle('My Boards')
 
   const load = useCallback(() => {
     setLoading(true)
     setLoadError('')
     return fetchBoards()
       .then(setBoards)
-      .catch((e: Error) => setLoadError(e.message))
+      .catch((e: unknown) => setLoadError(getErrorMessage(e)))
       .finally(() => setLoading(false))
   }, [])
 
@@ -93,7 +90,7 @@ export default function BoardsPage({ email, userId, onSignOut }: Props) {
     try {
       setDeleting({ board, cards: await countCards(board.id) })
     } catch (e) {
-      showError((e as Error).message, () => void askDelete(board))
+      showError(getErrorMessage(e), () => void askDelete(board))
     }
   }
 
@@ -105,14 +102,14 @@ export default function BoardsPage({ email, userId, onSignOut }: Props) {
       await deleteBoard(board.id)
       setBoards((bs) => bs.filter((b) => b.id !== board.id))
     } catch (e) {
-      showError((e as Error).message)
+      showError(getErrorMessage(e))
     }
   }
 
   return (
     <div className="page">
-      <Navbar email={email} onSignOut={onSignOut} />
-      <main className="boards">
+      <Navbar email={email} onSignOut={onSignOut} current="boards" />
+      <main className="boards" id="main-content" tabIndex={-1}>
         <div className="boards-header">
           <h1>My Boards</h1>
           <Button variant="accent" icon={<Icon name="plus-white" />} onClick={() => setCreating(true)}>
@@ -120,7 +117,7 @@ export default function BoardsPage({ email, userId, onSignOut }: Props) {
           </Button>
         </div>
         {loading ? (
-          <p className="status">Loading boards…</p>
+          <p className="status" role="status">Loading boards…</p>
         ) : loadError ? (
           <div className="status status-error" role="alert">
             <p>Couldn’t load your boards. {loadError}</p>

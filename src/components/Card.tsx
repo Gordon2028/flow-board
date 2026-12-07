@@ -1,21 +1,30 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Badge, Tag } from './ui'
 import { COLUMNS, type CardData, type ColumnId } from '../types'
 import { formatDue, isOverdue } from '../lib/dueDate'
 import './Card.css'
 
+export type Reorder = 'up' | 'down' | 'top'
+
 interface Props {
   card: CardData
+  /** Zero-based position of this card in its column as shown, and how many are shown. */
+  index: number
+  count: number
   onOpen: (card: CardData) => void
   /** Move to the end of another column without dragging. */
   onMove: (card: CardData, column: ColumnId) => void
+  /** Move within the column without dragging. */
+  onReorder: (card: CardData, direction: Reorder) => void
 }
 
-export default function Card({ card, onOpen, onMove }: Props) {
+export default function Card({ card, index, count, onOpen, onMove, onReorder }: Props) {
   const overdue = isOverdue(card)
   const [dragging, setDragging] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuId = useId()
 
   useEffect(() => {
     if (!menuOpen) return
@@ -26,6 +35,7 @@ export default function Card({ card, onOpen, onMove }: Props) {
       if (e.key === 'Escape') {
         e.stopPropagation()
         setMenuOpen(false)
+        triggerRef.current?.focus()
       }
     }
     document.addEventListener('mousedown', onDown)
@@ -36,15 +46,20 @@ export default function Card({ card, onOpen, onMove }: Props) {
     }
   }, [menuOpen])
 
+  const choose = (action: () => void) => {
+    setMenuOpen(false)
+    action()
+  }
+
   return (
+    // Mouse users can click anywhere on the card; keyboard and screen-reader users use the title button.
     <article
       className={`task-card${overdue ? ' is-overdue' : ''}${dragging ? ' is-dragging' : ''}`}
       data-overdue={overdue || undefined}
+      data-card-id={card.id}
       draggable
-      tabIndex={0}
       data-testid="card"
       onClick={() => onOpen(card)}
-      onKeyDown={(e) => e.target === e.currentTarget && e.key === 'Enter' && onOpen(card)}
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', card.id)
         e.dataTransfer.effectAllowed = 'move'
@@ -53,32 +68,41 @@ export default function Card({ card, onOpen, onMove }: Props) {
       onDragEnd={() => setDragging(false)}
     >
       <div className="task-card-top">
-        <p className="task-card-title">{card.title}</p>
+        <button type="button" className="task-card-open">
+          {card.title}
+        </button>
         <div className="task-card-menu" ref={menuRef} onClick={(e) => e.stopPropagation()}>
           <button
+            ref={triggerRef}
             type="button"
             className="task-card-menu-btn"
-            aria-label={`Move “${card.title}” to another column`}
-            aria-haspopup="menu"
+            aria-label={`Move “${card.title}”`}
             aria-expanded={menuOpen}
+            aria-controls={menuOpen ? menuId : undefined}
             onClick={() => setMenuOpen((o) => !o)}
           >
-            ⋯
+            <span aria-hidden="true">⋯</span>
           </button>
           {menuOpen && (
-            <div className="task-card-menu-list" role="menu">
-              <span className="task-card-menu-heading">Move to…</span>
+            <div id={menuId} className="task-card-menu-list" role="group" aria-label={`Move “${card.title}”`}>
+              {index > 1 && (
+                <button type="button" onClick={() => choose(() => onReorder(card, 'top'))}>
+                  Move to top
+                </button>
+              )}
+              {index > 0 && (
+                <button type="button" onClick={() => choose(() => onReorder(card, 'up'))}>
+                  Move up
+                </button>
+              )}
+              {index < count - 1 && (
+                <button type="button" onClick={() => choose(() => onReorder(card, 'down'))}>
+                  Move down
+                </button>
+              )}
               {COLUMNS.filter((c) => c.id !== card.column).map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    onMove(card, c.id)
-                  }}
-                >
-                  {c.label}
+                <button key={c.id} type="button" onClick={() => choose(() => onMove(card, c.id))}>
+                  Move to {c.label}
                 </button>
               ))}
             </div>

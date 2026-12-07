@@ -3,8 +3,8 @@
 .status-column-header { display: flex; align-items: center; justify-content: space-between; }
 .status-column-header h3 { font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-sm); }
 .status-column-count { background: var(--color-surface); color: var(--color-text-muted); border-radius: var(--radius-full); padding: 2px var(--space-2); font-size: var(--font-size-xs); line-height: var(--line-height-xs); letter-spacing: 0; }
-.status-column-cards { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
-.status-column-slot { display: flex; flex-direction: column; gap: var(--space-2); }
+.status-column-cards { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; margin: 0; padding: 0; list-style: none; }
+.status-column-slot { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; }
 .status-column-slot > .task-card { width: 100%; }
 .drop-indicator { height: 3px; border-radius: 2px; background: var(--color-primary); }
 .status-column-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding: 34px; background: var(--color-surface); border: 2px dashed var(--color-border); border-radius: var(--radius-md); color: var(--color-text-muted); text-align: center; }

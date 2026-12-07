@@ -71,7 +71,7 @@ export default function DesignSystemPage() {
         <h2>Tabs, badges, identity</h2>
         <div className="ds-row">
           <div style={{ width: 280 }}>
-            <Tabs items={[{ id: 'a', label: 'Password' }, { id: 'b', label: 'Sign up' }]} value={tab} onChange={setTab} />
+            <Tabs items={[{ id: 'a', label: 'Password' }, { id: 'b', label: 'Sign up' }]} value={tab} onChange={setTab} label="Sign in mode" />
           </div>
           <Badge tone="high">High</Badge><Badge tone="medium">Medium</Badge><Badge tone="low">Low</Badge>
           <Logo /><Logo size={48} /><Avatar name="user@example.com" />

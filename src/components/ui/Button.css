@@ -17,7 +17,7 @@
 .ui-button-ghost { background: transparent; color: var(--color-text); }
 .ui-button-ghost:hover:not(:disabled) { background: var(--color-bg-subtle); }
 .ui-button-text-danger, .ui-button-text-muted {
-  height: auto; padding: 0; background: transparent;
+  height: auto; min-height: 24px; padding: 0; background: transparent;
   font-size: var(--font-size-sm); line-height: var(--line-height-sm); letter-spacing: var(--tracking-sm);
 }
 .ui-button-text-danger { color: var(--color-danger); }

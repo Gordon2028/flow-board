@@ -1,6 +1,6 @@
 .ui-taginput { display: flex; flex-direction: column; gap: var(--space-2); }
 .ui-taginput-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-height: 38px; padding: 5px var(--space-2); }
-.ui-taginput-box:focus-within { background: var(--color-bg-focus); border-color: transparent; }
+.ui-taginput-box:focus-within { background: var(--color-bg-focus); outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .ui-taginput-field { flex: 1; min-width: 80px; border: 0; background: transparent; outline: none; padding: 2px var(--space-1); font-size: var(--font-size-sm); }
 .ui-taginput-field::placeholder { color: var(--color-text-muted); }
 .ui-taginput-suggestions { display: flex; flex-wrap: wrap; gap: var(--space-1); }

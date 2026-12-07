@@ -1,10 +1,12 @@
-.ui-navbar { display: flex; align-items: center; justify-content: space-between; height: var(--navbar-height); padding: 0 var(--space-6); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.ui-navbar { display: flex; align-items: center; justify-content: space-between; min-height: var(--navbar-height); padding: 0 var(--space-6); flex-wrap: wrap; gap: var(--space-2); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
 .ui-navbar-left { display: flex; align-items: center; gap: var(--space-6); }
 .ui-navbar-brand { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-md); line-height: var(--line-height-md); letter-spacing: var(--tracking-md); }
 .ui-navbar-link { font-size: var(--font-size-md); line-height: var(--line-height-md); letter-spacing: var(--tracking-md); }
 .ui-navbar-right { display: flex; align-items: center; gap: var(--space-2); }
 .ui-navbar-signout { height: auto; padding: 0 var(--space-1); border-radius: var(--radius-sm); }
 .ui-subnav { display: flex; align-items: center; gap: var(--space-3); min-height: 69px; padding: var(--space-4) var(--space-8); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.ui-subnav-nav { display: flex; align-items: center; gap: var(--space-3); }
+.ui-navbar-link[aria-current='page'] { font-weight: var(--font-weight-semibold); text-decoration: underline; text-underline-offset: 4px; }
 .ui-subnav-crumb { font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-md); color: var(--color-text-muted); }
 .ui-subnav-crumb:hover { text-decoration: underline; }
 .ui-subnav-sep { color: var(--color-text-muted); font-size: var(--font-size-md); }
