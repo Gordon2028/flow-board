@@ -1,0 +1,14 @@
+.task-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 13px; cursor: grab; display: flex; flex-direction: column; gap: var(--space-2); }
+.task-card:active { cursor: grabbing; }
+.task-card:hover { border-color: rgba(0, 0, 0, 0.25); }
+.task-card:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.task-card-title { font-size: var(--font-size-sm); line-height: var(--line-height-sm); letter-spacing: var(--tracking-sm); word-break: break-word; }
+.task-card-meta { display: flex; align-items: center; gap: var(--space-2); }
+.task-card-due { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--color-text-muted); }
+
+/* Overdue: past due date and not in Done */
+.task-card.is-overdue { background: var(--color-overdue-bg); border-color: var(--color-overdue-border); border-left: 3px solid var(--color-overdue); padding-left: 11px; }
+.task-card.is-overdue:hover { border-color: var(--color-overdue); }
+.task-card.is-overdue .task-card-due { color: var(--color-overdue); font-weight: var(--font-weight-medium); }
+
+.task-card-labels { display: flex; flex-wrap: wrap; gap: var(--space-1); }

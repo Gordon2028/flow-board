@@ -1,0 +1,25 @@
+.ui-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: var(--control-height); padding: 0 var(--space-4);
+  border: 0; border-radius: var(--radius-md); cursor: pointer;
+  font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-md); white-space: nowrap;
+}
+.ui-button:disabled { opacity: .6; cursor: not-allowed; }
+.ui-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.ui-button-full { width: 100%; }
+.ui-button-primary { background: var(--color-primary); color: var(--color-primary-contrast); }
+.ui-button-primary:hover:not(:disabled) { filter: brightness(.92); }
+.ui-button-accent { background: var(--color-accent); color: var(--color-accent-contrast); }
+.ui-button-accent:hover:not(:disabled) { filter: brightness(.92); }
+.ui-button-danger { background: var(--color-danger); color: var(--color-danger-contrast); }
+.ui-button-danger:hover:not(:disabled) { filter: brightness(.92); }
+.ui-button-ghost { background: transparent; color: var(--color-text); }
+.ui-button-ghost:hover:not(:disabled) { background: var(--color-bg-subtle); }
+.ui-button-text-danger, .ui-button-text-muted {
+  height: auto; padding: 0; background: transparent;
+  font-size: var(--font-size-sm); line-height: var(--line-height-sm); letter-spacing: var(--tracking-sm);
+}
+.ui-button-text-danger { color: var(--color-danger); }
+.ui-button-text-muted { color: var(--color-text-muted); }
+.ui-button-text-danger:hover, .ui-button-text-muted:hover { text-decoration: underline; }

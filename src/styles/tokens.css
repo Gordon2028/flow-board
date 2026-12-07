@@ -1,0 +1,89 @@
+/* Design tokens extracted from the FlowBoard Figma file (no Figma variables defined). */
+:root {
+  /* Color */
+  --color-primary: #0369a1;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #8a38f5;
+  --color-accent-contrast: #ffffff;
+  --color-text: #0a0a0a;
+  --color-text-muted: #717182;
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-surface: #ffffff;
+  --color-bg-app: #f9fafb;
+  --color-bg-subtle: #f3f4f6;
+  --color-bg-focus: #e0e7ff;
+  --color-danger: #d4183d;
+  --color-danger-contrast: #ffffff;
+  --color-avatar: #6366f1;
+  --color-overdue: #d4183d;
+  --color-overdue-bg: #fef2f2;
+  --color-overdue-border: rgba(212, 24, 61, 0.4);
+  --color-overlay: rgba(0, 0, 0, 0.5);
+  --color-priority-high: #d4183d;
+  --color-priority-medium: #b45309;
+  --color-priority-low: #15803d;
+  --color-priority-high-bg: #fee2e2;
+  --color-priority-medium-bg: #fef3c7;
+  --color-priority-low-bg: #dcfce7;
+  /* Label (tag) palette: bg / fg pairs, assigned per label name */
+  --tag-1-bg: #ede9fe;
+  --tag-1-fg: #6d28d9;
+  --tag-2-bg: #fee2e2;
+  --tag-2-fg: #b91c1c;
+  --tag-3-bg: #e0f2fe;
+  --tag-3-fg: #0369a1;
+  --tag-4-bg: #dcfce7;
+  --tag-4-fg: #15803d;
+  --tag-5-bg: #fef3c7;
+  --tag-5-fg: #b45309;
+  --tag-6-bg: #fce7f3;
+  --tag-6-fg: #be185d;
+  --color-toast-bg: #0a0a0a;
+  --color-toast-text: #ffffff;
+
+  /* Typography */
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-xs: 16px;
+  --line-height-sm: 20px;
+  --line-height-md: 24px;
+  --line-height-lg: 28px;
+  --line-height-xl: 32px;
+  --tracking-xs-caps: 0.3px;
+  --tracking-sm: -0.1504px;
+  --tracking-md: -0.3125px;
+  --tracking-lg: -0.4395px;
+  --tracking-xl: 0.0703px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Elevation */
+  --shadow-toggle: 0 1px 1.5px rgba(0, 0, 0, 0.1), 0 1px 1px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 10px 7.5px rgba(0, 0, 0, 0.1), 0 4px 3px rgba(0, 0, 0, 0.1);
+  --shadow-modal: 0 20px 12.5px rgba(0, 0, 0, 0.1), 0 8px 5px rgba(0, 0, 0, 0.1);
+
+  /* Controls */
+  --control-height: 44px;
+  --input-height: 46px;
+  --navbar-height: 65px;
+}

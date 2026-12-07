@@ -1,0 +1,7 @@
+.ui-search { position: relative; display: flex; align-items: center; width: 100%; max-width: 360px; }
+.ui-search-icon { position: absolute; left: var(--space-3); display: flex; pointer-events: none; }
+input.ui-control.ui-search-input { height: 38px; padding: 0 36px; font-size: var(--font-size-sm); }
+.ui-search-input::-webkit-search-cancel-button,
+.ui-search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.ui-search-clear { position: absolute; right: var(--space-2); display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
+.ui-search-clear:hover { background: var(--color-bg-subtle); }

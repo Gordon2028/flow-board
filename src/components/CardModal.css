@@ -1,0 +1,6 @@
+.card-modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+input.ui-control.card-modal-date { height: 38px; padding: 0 var(--space-3); font-size: var(--font-size-sm); }
+
+@media (max-width: 480px) {
+  .card-modal-row { grid-template-columns: 1fr; }
+}

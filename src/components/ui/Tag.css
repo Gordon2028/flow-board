@@ -1,0 +1,14 @@
+.ui-tag { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-full); font-size: var(--font-size-xs); line-height: var(--line-height-xs); font-weight: var(--font-weight-medium); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-tag[data-tone='1'] { background: var(--tag-1-bg); color: var(--tag-1-fg); }
+.ui-tag[data-tone='2'] { background: var(--tag-2-bg); color: var(--tag-2-fg); }
+.ui-tag[data-tone='3'] { background: var(--tag-3-bg); color: var(--tag-3-fg); }
+.ui-tag[data-tone='4'] { background: var(--tag-4-bg); color: var(--tag-4-fg); }
+.ui-tag[data-tone='5'] { background: var(--tag-5-bg); color: var(--tag-5-fg); }
+.ui-tag[data-tone='6'] { background: var(--tag-6-bg); color: var(--tag-6-fg); }
+.ui-tag-button { cursor: pointer; padding-top: 2px; padding-bottom: 2px; font-family: inherit; }
+.ui-tag-button:not(.is-selected) { background: var(--color-surface) !important; color: var(--color-text-muted) !important; border-color: var(--color-border); }
+.ui-tag-button:not(.is-selected):hover { color: var(--color-text) !important; }
+.ui-tag-button.is-selected { border-color: currentColor; }
+.ui-tag-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.ui-tag-remove { display: inline-grid; place-items: center; width: 14px; height: 14px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
+.ui-tag-remove:hover { background: rgba(0, 0, 0, 0.1); }

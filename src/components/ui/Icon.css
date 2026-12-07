@@ -1,0 +1,5 @@
+.ui-icon { position: relative; display: inline-block; flex: none; }
+.ui-icon > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ui-icon-close { width: 20px; height: 20px; }
+.ui-icon-stroke { position: absolute; inset: 25%; }
+.ui-icon-stroke img { position: absolute; inset: -8.33%; width: 116.66%; height: 116.66%; max-width: none; display: block; }
