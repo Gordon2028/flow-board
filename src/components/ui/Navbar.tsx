@@ -54,7 +54,7 @@ export function SubNavbar({ title, meta, onRename }: SecondaryProps) {
   }
 
   return (
-    <div className="ui-subnav">
+    <section className="ui-subnav" aria-label="Board details">
       <nav aria-label="Breadcrumb" className="ui-subnav-nav">
         <a href="#/" className="ui-subnav-crumb">Boards</a>
         <span className="ui-subnav-sep" aria-hidden="true">/</span>
@@ -98,6 +98,6 @@ export function SubNavbar({ title, meta, onRename }: SecondaryProps) {
         <h1>{title}</h1>
       )}
       {meta && <span className="ui-subnav-meta">{meta}</span>}
-    </div>
+    </section>
   )
 }

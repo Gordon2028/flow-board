@@ -1,0 +1,16 @@
+# FlowBoard
+
+> FlowBoard is a simple Kanban board web app for tracking tasks and projects. Users sign in, create boards, add cards with a priority, due date and labels, and move cards between To Do, In Progress and Done.
+
+## What it does
+
+- Multiple boards, each with three columns: To Do, In Progress, Done
+- Cards with title, description, priority (High, Medium, Low), due date and up to five labels
+- Drag and drop, plus keyboard and menu controls to move and reorder cards
+- Search and label filtering; overdue cards are highlighted
+- Live updates across browser tabs
+
+## Notes
+
+- The app requires an account; boards and cards are not public pages.
+- The only public page is the landing and sign-in screen at the site root.

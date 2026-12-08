@@ -16,7 +16,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      # Add `npm run lint` and `npm test` here once ESLint and Vitest are installed.
+      # Unit, component, accessibility and regression tests. Supabase is mocked, so no secrets are needed.
+      - run: npm test
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://example.supabase.co

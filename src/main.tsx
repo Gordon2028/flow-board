@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
+import { isSupabaseConfigured } from './lib/supabase'
 import './styles/tokens.css'
 import './styles/base.css'
 import './components/ui/Button.css'
@@ -9,7 +11,7 @@ const container = document.getElementById('root')
 if (!container) throw new Error('Missing #root element')
 const root = createRoot(container)
 
-if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) {
+if (!isSupabaseConfigured) {
   // Show a readable message instead of a blank page when the app isn't configured.
   root.render(
     <main className="fatal" id="main-content">
@@ -21,13 +23,11 @@ if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_PUBLISH
     </main>,
   )
 } else {
-  void import('./App').then(({ default: App }) => {
-    root.render(
-      <StrictMode>
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
-      </StrictMode>,
-    )
-  })
+  root.render(
+    <StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </StrictMode>,
+  )
 }
