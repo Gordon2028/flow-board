@@ -1,0 +1,63 @@
+/* Landing page for signed-out visitors. Layout follows the Figma "FlowBoard landing" frames
+   (desktop 1200, tablet 768, mobile 390). */
+.landing { min-height: 100vh; background: var(--color-bg-app); }
+.landing-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-8); background: var(--color-surface); }
+.landing-brand { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-md); font-weight: var(--font-weight-medium); }
+.landing-signin { font-size: var(--font-size-sm); color: var(--color-primary); padding: var(--space-1); }
+.landing-signin:hover { text-decoration: underline; }
+.landing-signin:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+.landing main { display: flex; flex-direction: column; }
+.landing-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding: 56px var(--space-8) 48px; text-align: center; }
+.landing-hero h1 { font-size: 48px; line-height: 58px; font-weight: 700; letter-spacing: -1.6px; }
+.landing-hero p { max-width: 760px; font-size: var(--font-size-lg); line-height: var(--line-height-lg); color: var(--color-text-muted); }
+.landing-cta { height: auto; padding: 14px var(--space-6); }
+.landing-cta:hover { filter: brightness(.92); }
+
+.landing-preview-wrap { padding: 0 var(--space-8) 80px; }
+.landing-preview { overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: 0 8px 20px rgba(13, 26, 46, 0.1); }
+.landing-app-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); }
+.landing-app-left { display: flex; align-items: center; gap: var(--space-6); }
+.landing-app-link { font-size: var(--font-size-sm); }
+.landing-app-right { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.landing-workspace { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6); background: var(--color-bg-app); }
+.landing-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.landing-crumbs { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.landing-crumbs strong { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text); }
+.landing-new-card { height: auto; padding: 10px var(--space-4); cursor: default; }
+.landing-columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.landing-column { display: flex; flex-direction: column; gap: var(--space-2); min-height: 200px; padding: var(--space-4); background: var(--color-bg-subtle); border-radius: var(--radius-md); }
+.landing-column-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-sm); }
+.landing-count { padding: 2px var(--space-2); background: var(--color-surface); border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: var(--font-weight-regular); color: var(--color-text-muted); }
+.landing-card { display: flex; flex-direction: column; gap: var(--space-2); padding: 13px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.landing-card-title { font-size: var(--font-size-sm); letter-spacing: var(--tracking-sm); }
+.landing-card-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.landing-card-assignee .ui-avatar { width: 18px; height: 18px; font-size: 10px; }
+.landing-card-assignee { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.landing-add { display: flex; align-items: center; align-self: flex-start; gap: var(--space-2); padding: var(--space-1) 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); margin-top: var(--space-2); }
+
+.landing-section { display: flex; flex-direction: column; gap: var(--space-6); padding: 0 var(--space-8) 80px; }
+.landing-section h2 { font-size: var(--font-size-xl); line-height: var(--line-height-xl); font-weight: var(--font-weight-medium); }
+.landing-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+.landing-features li { display: flex; flex-direction: column; gap: var(--space-2); min-height: 160px; padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.landing-features h3, .landing-faq h3 { font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-semibold); }
+.landing-features p { color: var(--color-text-muted); line-height: var(--line-height-md); }
+.landing-steps { margin: 0; padding-left: 20px; line-height: var(--line-height-md); }
+.landing-faq { display: flex; flex-direction: column; gap: var(--space-6); line-height: var(--line-height-md); }
+.landing-section:last-child { padding-bottom: 48px; }
+
+@media (max-width: 1023px) {
+  .landing-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-header { padding-inline: var(--space-6); }
+  .landing-hero, .landing-preview-wrap, .landing-section { padding-inline: var(--space-6); }
+  .landing-hero h1 { font-size: 40px; line-height: 48px; }
+}
+@media (max-width: 639px) {
+  .landing-header { padding-inline: var(--space-4); }
+  .landing-hero, .landing-preview-wrap, .landing-section { padding-inline: var(--space-4); }
+  .landing-hero { padding-top: 40px; }
+  .landing-hero h1 { font-size: 32px; line-height: 40px; letter-spacing: -1px; }
+  .landing-columns, .landing-features { grid-template-columns: 1fr; }
+  .landing-app-header { flex-direction: column; align-items: flex-start; }
+  .landing-toolbar { flex-direction: column; align-items: flex-start; }
+}

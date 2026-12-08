@@ -38,9 +38,11 @@ interface SecondaryProps {
   meta?: ReactNode
   /** When given, clicking the title turns it into an input; Enter/blur saves, Esc cancels. */
   onRename?: (name: string) => void
+  /** Page-level actions, shown at the right end of the bar (e.g. "New card"). */
+  actions?: ReactNode
 }
 
-export function SubNavbar({ title, meta, onRename }: SecondaryProps) {
+export function SubNavbar({ title, meta, onRename, actions }: SecondaryProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(title)
   const cancelled = useRef(false)
@@ -98,6 +100,7 @@ export function SubNavbar({ title, meta, onRename }: SecondaryProps) {
         <h1>{title}</h1>
       )}
       {meta && <span className="ui-subnav-meta">{meta}</span>}
+      {actions && <div className="ui-subnav-actions">{actions}</div>}
     </section>
   )
 }

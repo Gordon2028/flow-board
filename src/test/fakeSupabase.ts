@@ -234,7 +234,7 @@ export const cardRow = (over: Row = {}): Row => {
     assignee: '',
     priority: 'Medium',
     due_date: null,
-    column: 'todo',
+    column: 'backlog',
     labels: [],
     position: n * 1000,
     created_at: `2026-12-01T00:00:${String(n % 60).padStart(2, '0')}.000Z`,

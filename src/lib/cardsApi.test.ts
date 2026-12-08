@@ -11,7 +11,7 @@ const newCard = (over: Partial<CardData> = {}): CardData => ({
   assignee: 'Maria Lopez',
   priority: 'High',
   dueDate: '2026-12-18',
-  column: 'todo',
+  column: 'backlog',
   labels: ['design'],
   position: 4000,
   createdAt: '2026-12-07T10:00:00.000Z',
@@ -57,7 +57,7 @@ describe('cardsApi', () => {
       title: 'Write tests',
       assignee: 'Maria Lopez',
       due_date: '2026-12-18',
-      column: 'todo',
+      column: 'backlog',
       position: 4000,
     })
   })
@@ -74,7 +74,7 @@ describe('cardsApi', () => {
   })
 
   it('moves a card to another column and position', async () => {
-    fake.reset({ cards: [cardRow({ id: 'c1', column: 'todo', position: 1000 })] })
+    fake.reset({ cards: [cardRow({ id: 'c1', column: 'backlog', position: 1000 })] })
     await moveCardTo('c1', 'done', 2500)
     expect(fake.db.cards[0]).toMatchObject({ column: 'done', position: 2500 })
   })

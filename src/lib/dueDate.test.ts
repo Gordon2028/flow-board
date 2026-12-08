@@ -8,15 +8,15 @@ describe('due dates', () => {
   })
 
   it('treats a past due date as overdue unless the card is done', () => {
-    expect(isOverdue({ dueDate: '2026-12-01', column: 'todo' }, '2026-12-07')).toBe(true)
+    expect(isOverdue({ dueDate: '2026-12-01', column: 'backlog' }, '2026-12-07')).toBe(true)
     expect(isOverdue({ dueDate: '2026-12-01', column: 'in-progress' }, '2026-12-07')).toBe(true)
     expect(isOverdue({ dueDate: '2026-12-01', column: 'done' }, '2026-12-07')).toBe(false)
   })
 
   it('is not overdue today, in the future, or with no date', () => {
-    expect(isOverdue({ dueDate: '2026-12-07', column: 'todo' }, '2026-12-07')).toBe(false)
-    expect(isOverdue({ dueDate: '2026-12-08', column: 'todo' }, '2026-12-07')).toBe(false)
-    expect(isOverdue({ dueDate: '', column: 'todo' }, '2026-12-07')).toBe(false)
+    expect(isOverdue({ dueDate: '2026-12-07', column: 'backlog' }, '2026-12-07')).toBe(false)
+    expect(isOverdue({ dueDate: '2026-12-08', column: 'backlog' }, '2026-12-07')).toBe(false)
+    expect(isOverdue({ dueDate: '', column: 'backlog' }, '2026-12-07')).toBe(false)
   })
 
   it('formats a date for display', () => {
