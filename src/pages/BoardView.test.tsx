@@ -6,8 +6,8 @@ import Announcer from '../components/Announcer'
 import { boardRow, cardRow, fake } from '../test/fakeSupabase'
 
 const seed = () => [
-  cardRow({ id: 'c1', title: 'Draft homepage copy', column: 'todo', position: 1000 }),
-  cardRow({ id: 'c2', title: 'Collect customer quotes', column: 'todo', position: 2000, assignee: 'maria lopez', labels: ['research'] }),
+  cardRow({ id: 'c1', title: 'Draft homepage copy', column: 'backlog', position: 1000 }),
+  cardRow({ id: 'c2', title: 'Collect customer quotes', column: 'backlog', position: 2000, assignee: 'maria lopez', labels: ['research'] }),
   cardRow({ id: 'c3', title: 'Design pricing page', column: 'in-progress', position: 1000, priority: 'High' }),
   cardRow({ id: 'c4', title: 'Choose color palette', column: 'done', position: 1000 }),
 ]
@@ -21,25 +21,25 @@ async function renderBoard(cards: Record<string, unknown>[] = seed()) {
       <Announcer />
     </>,
   )
-  await screen.findByRole('heading', { name: 'To Do' })
+  await screen.findByRole('heading', { name: 'Backlog' })
   return { user, ...utils }
 }
 
-const column = (id: 'todo' | 'in-progress' | 'done') => within(screen.getByTestId(`column-${id}`))
+const column = (id: 'backlog' | 'in-progress' | 'done') => within(screen.getByTestId(`column-${id}`))
 const cardButton = (title: string) => screen.getByRole('button', { name: title })
 const openMenu = async (user: ReturnType<typeof userEvent.setup>, title: string) =>
   user.click(screen.getByRole('button', { name: `Move “${title}”` }))
 const dbCard = (id: string) => fake.db.cards.find((c) => c.id === id)
 const todoOrder = () =>
   fake.db.cards
-    .filter((c) => c.column === 'todo')
+    .filter((c) => c.column === 'backlog')
     .sort((a, b) => (a.position as number) - (b.position as number))
     .map((c) => c.id)
 
 describe('board: viewing', () => {
   it('shows each card in its column, as lists under headings', async () => {
     await renderBoard()
-    expect(column('todo').getAllByRole('listitem')).toHaveLength(2)
+    expect(column('backlog').getAllByRole('listitem')).toHaveLength(2)
     expect(column('in-progress').getAllByRole('listitem')).toHaveLength(1)
     expect(column('done').getByRole('button', { name: 'Choose color palette' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Website Relaunch' })).toBeInTheDocument()
@@ -77,31 +77,31 @@ describe('board: viewing', () => {
     render(<BoardView boardId="b1" email="a@example.com" onSignOut={vi.fn()} />)
     expect(await screen.findByRole('alert')).toHaveTextContent('Network error')
     await user.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await screen.findByRole('heading', { name: 'To Do' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Backlog' })).toBeInTheDocument()
   })
 })
 
 describe('board: creating cards', () => {
   it('quick-adds a card to the end of a column and saves it', async () => {
     const { user } = await renderBoard()
-    await user.type(screen.getByLabelText('Add a card to To Do'), 'Write tests{Enter}')
-    expect(await column('todo').findByRole('button', { name: 'Write tests' })).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Add a card to Backlog'), 'Write tests{Enter}')
+    expect(await column('backlog').findByRole('button', { name: 'Write tests' })).toBeInTheDocument()
     await waitFor(() => expect(fake.db.cards.some((c) => c.title === 'Write tests')).toBe(true))
     const row = fake.db.cards.find((c) => c.title === 'Write tests')
-    expect(row).toMatchObject({ board_id: 'b1', column: 'todo', priority: 'Medium', assignee: '' })
+    expect(row).toMatchObject({ board_id: 'b1', column: 'backlog', priority: 'Medium', assignee: '' })
     expect(row?.position as number).toBeGreaterThan(2000)
-    expect(screen.getByLabelText('Add a card to To Do')).toHaveValue('')
+    expect(screen.getByLabelText('Add a card to Backlog')).toHaveValue('')
   })
 
   it('ignores a blank quick-add', async () => {
     const { user } = await renderBoard()
-    await user.type(screen.getByLabelText('Add a card to To Do'), '   {Enter}')
+    await user.type(screen.getByLabelText('Add a card to Backlog'), '   {Enter}')
     expect(fake.callsFor('cards', 'insert')).toHaveLength(0)
   })
 
   it('creates a card from the full form with assignee, priority and description', async () => {
     const { user } = await renderBoard()
-    await user.click(column('todo').getByRole('button', { name: /Add with details/ }))
+    await user.click(column('backlog').getByRole('button', { name: /Add with details/ }))
     const dialog = await screen.findByRole('dialog', { name: 'New card' })
     await user.type(within(dialog).getByLabelText(/^Name/), 'Plan launch')
     await user.type(within(dialog).getByLabelText('Description'), 'Pick a date')
@@ -113,7 +113,7 @@ describe('board: creating cards', () => {
       description: 'Pick a date',
       assignee: 'Sam Rivera',
       priority: 'High',
-      column: 'todo',
+      column: 'backlog',
     })
     const card = (await screen.findByText('Sam Rivera')).closest('article')
     expect(card?.querySelector('.ui-avatar')).toHaveTextContent('S')
@@ -127,14 +127,14 @@ describe('board: creating cards', () => {
 
   it('carries a half-typed quick-add title into the full form', async () => {
     const { user } = await renderBoard()
-    await user.type(screen.getByLabelText('Add a card to To Do'), 'Half typed')
-    await user.click(column('todo').getByRole('button', { name: /Add with details/ }))
+    await user.type(screen.getByLabelText('Add a card to Backlog'), 'Half typed')
+    await user.click(column('backlog').getByRole('button', { name: /Add with details/ }))
     expect(await screen.findByLabelText(/^Name/)).toHaveValue('Half typed')
   })
 
   it('refuses an empty name, shows the error on the field and focuses it', async () => {
     const { user } = await renderBoard()
-    await user.click(column('todo').getByRole('button', { name: /Add with details/ }))
+    await user.click(column('backlog').getByRole('button', { name: /Add with details/ }))
     await user.click(await screen.findByRole('button', { name: 'Add card' }))
     const name = screen.getByLabelText(/^Name/)
     expect(await screen.findByText('Enter a card name.')).toBeInTheDocument()
@@ -146,7 +146,7 @@ describe('board: creating cards', () => {
 
   it('keeps the form open with the typed text when saving fails, then succeeds on retry', async () => {
     const { user } = await renderBoard()
-    await user.click(column('todo').getByRole('button', { name: /Add with details/ }))
+    await user.click(column('backlog').getByRole('button', { name: /Add with details/ }))
     await user.type(await screen.findByLabelText(/^Name/), 'Flaky card')
     fake.failNext('insert', 'Network error')
     await user.click(screen.getByRole('button', { name: 'Add card' }))
@@ -166,7 +166,7 @@ describe('board: editing cards', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Edit card' })
     expect(within(dialog).getByLabelText(/^Name/)).toHaveValue('Collect customer quotes')
     expect(within(dialog).getByLabelText('Assignee')).toHaveValue('maria lopez')
-    expect(within(dialog).getByLabelText('Status')).toHaveValue('todo')
+    expect(within(dialog).getByLabelText('Status')).toHaveValue('backlog')
   })
 
   it('saves edits to the title, assignee and priority', async () => {
@@ -254,7 +254,7 @@ describe('board: moving cards', () => {
   it('offers only the other columns in the move menu', async () => {
     const { user } = await renderBoard()
     await openMenu(user, 'Draft homepage copy')
-    expect(screen.queryByRole('button', { name: 'Move to To Do' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Move to Backlog' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Move to In Progress' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Move to Done' })).toBeInTheDocument()
   })
@@ -323,7 +323,7 @@ describe('board: moving cards', () => {
     await openMenu(user, 'Draft homepage copy')
     await user.click(screen.getByRole('button', { name: 'Move to Done' }))
     expect(await screen.findByText('boom')).toBeInTheDocument()
-    expect(dbCard('c1')?.column).toBe('todo') // the failed write changed nothing
+    expect(dbCard('c1')?.column).toBe('backlog') // the failed write changed nothing
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     await waitFor(() => expect(dbCard('c1')?.column).toBe('done'))
   })
@@ -360,7 +360,7 @@ describe('board: deleting cards', () => {
     await waitFor(() => expect(dbCard('c1')).toBeUndefined())
     expect(await screen.findByText('Deleted "Draft homepage copy"')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Undo' }))
-    await waitFor(() => expect(dbCard('c1')).toMatchObject({ title: 'Draft homepage copy', position: 1000, column: 'todo' }))
+    await waitFor(() => expect(dbCard('c1')).toMatchObject({ title: 'Draft homepage copy', position: 1000, column: 'backlog' }))
     expect(await screen.findByRole('button', { name: 'Draft homepage copy' })).toBeInTheDocument()
   })
 })

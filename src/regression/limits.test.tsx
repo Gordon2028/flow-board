@@ -20,8 +20,8 @@ describe('input limits match the database', () => {
   })
 
   it('quick-add: title 200', () => {
-    render(<Column id="todo" label="To Do" cards={[]} onDropCard={vi.fn()} onAdd={vi.fn()} onQuickAdd={vi.fn()} onOpen={vi.fn()} onMove={vi.fn()} onReorder={vi.fn()} />)
-    expect(screen.getByLabelText('Add a card to To Do')).toHaveAttribute('maxlength', '200')
+    render(<Column id="backlog" label="Backlog" cards={[]} onDropCard={vi.fn()} onAdd={vi.fn()} onQuickAdd={vi.fn()} onOpen={vi.fn()} onMove={vi.fn()} onReorder={vi.fn()} />)
+    expect(screen.getByLabelText('Add a card to Backlog')).toHaveAttribute('maxlength', '200')
   })
 
   it('sign-in form: passwords need at least 8 characters', () => {

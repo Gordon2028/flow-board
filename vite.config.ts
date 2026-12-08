@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const OG_IMAGE_ALT = 'A FlowBoard Kanban board with To Do, In Progress and Done columns of task cards.'
+const OG_IMAGE_ALT = 'A FlowBoard Kanban board with Backlog, In Progress, In Review and Done columns of task cards.'
 
 /**
  * SEO files that depend on the public site URL: canonical + og:url tags, robots.txt and sitemap.xml.

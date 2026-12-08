@@ -10,7 +10,7 @@ const card: CardData = {
   assignee: 'Maria Lopez',
   priority: 'High',
   dueDate: '',
-  column: 'todo',
+  column: 'backlog',
   labels: ['design'],
   position: 1,
 }

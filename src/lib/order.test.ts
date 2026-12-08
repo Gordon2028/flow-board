@@ -10,7 +10,7 @@ const card = (over: Partial<CardData>): CardData => ({
   assignee: '',
   priority: 'Medium',
   dueDate: '',
-  column: 'todo',
+  column: 'backlog',
   labels: [],
   position: 0,
   ...over,

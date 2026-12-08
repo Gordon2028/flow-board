@@ -1,6 +1,6 @@
 # FlowBoard
 
-A Kanban board built with React 19, Vite and Supabase. Sign in, create boards, and drag cards between **To Do**, **In Progress** and **Done**. Changes sync live between browser tabs.
+A Kanban board built with React 19, Vite and Supabase. Sign in, create boards, and drag cards between **Backlog**, **In Progress**, **In Review** and **Done**. Changes sync live between browser tabs.
 
 ## Setup
 

@@ -4,6 +4,7 @@ import { supabase } from './lib/supabase'
 import { useRoute } from './lib/useRoute'
 import Announcer from './components/Announcer'
 import LoginPage from './pages/LoginPage'
+import LandingPage from './pages/LandingPage'
 
 // Signed-in screens load on demand, so the public sign-in page ships less JavaScript.
 const BoardsPage = lazy(() => import('./pages/BoardsPage'))
@@ -65,7 +66,9 @@ export default function App() {
       </main>
     )
   } else if (!session) {
-    page = <LoginPage />
+    // Visitors land on the marketing page; the sign-in form is one click away, and a link straight to a
+    // board goes to sign-in so they come back to that board afterwards.
+    page = route.name === 'boards' ? <LandingPage /> : <LoginPage />
   } else {
     const email = session.user.email ?? ''
     page = (

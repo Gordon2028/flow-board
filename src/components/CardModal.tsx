@@ -24,7 +24,7 @@ interface Props {
   onDelete?: () => void
 }
 
-export default function CardModal({ initial, boardLabels = [], defaultColumn = 'todo', onSave, onClose, onDelete }: Props) {
+export default function CardModal({ initial, boardLabels = [], defaultColumn = 'backlog', onSave, onClose, onDelete }: Props) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
   const [assignee, setAssignee] = useState(initial?.assignee ?? '')

@@ -16,7 +16,7 @@ describe('login page', () => {
     setup()
     expect(screen.getByRole('main')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'FlowBoard' })).toBeInTheDocument()
-    await waitFor(() => expect(document.title).toBe('Simple Kanban boards for tasks and projects – FlowBoard'))
+    await waitFor(() => expect(document.title).toBe('Sign in – FlowBoard'))
   })
 
   it('offers sign in and sign up as a labelled group of toggle buttons', async () => {

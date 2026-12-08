@@ -1,4 +1,4 @@
-export type ColumnId = 'todo' | 'in-progress' | 'done'
+export type ColumnId = 'backlog' | 'in-progress' | 'review' | 'done'
 export type Priority = 'High' | 'Medium' | 'Low'
 
 export interface CardData {
@@ -25,8 +25,9 @@ export interface BoardData {
 }
 
 export const COLUMNS: { id: ColumnId; label: string }[] = [
-  { id: 'todo', label: 'To Do' },
+  { id: 'backlog', label: 'Backlog' },
   { id: 'in-progress', label: 'In Progress' },
+  { id: 'review', label: 'In Review' },
   { id: 'done', label: 'Done' },
 ]
 
