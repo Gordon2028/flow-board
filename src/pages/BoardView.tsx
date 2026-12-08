@@ -171,7 +171,7 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
   })
 
   const quickAdd = (column: ColumnId, title: string) =>
-    addCard(newCard({ title, description: '', priority: 'Medium', dueDate: '', labels: [], column }))
+    addCard(newCard({ title, description: '', assignee: '', priority: 'Medium', dueDate: '', labels: [], column }))
 
   const deleteCard = (id: string) => {
     setCards((cs) => cs.filter((c) => c.id !== id))
@@ -324,7 +324,7 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
             modal.mode === 'edit'
               ? modal.card
               : modal.title
-                ? { title: modal.title, description: '', priority: 'Medium', dueDate: '', labels: [], column: modal.column }
+                ? { title: modal.title, description: '', assignee: '', priority: 'Medium', dueDate: '', labels: [], column: modal.column }
                 : null
           }
           defaultColumn={modal.mode === 'new' ? modal.column : undefined}

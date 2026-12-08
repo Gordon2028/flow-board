@@ -6,6 +6,8 @@ export interface CardData {
   boardId: string
   title: string
   description: string
+  /** Who is responsible for the card; empty when unassigned. */
+  assignee: string
   priority: Priority
   dueDate: string
   column: ColumnId

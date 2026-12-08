@@ -6,6 +6,7 @@ export interface CardRow {
   board_id: string
   title: string
   description: string
+  assignee: string | null
   priority: Priority
   due_date: string | null
   column: ColumnId
@@ -14,13 +15,14 @@ export interface CardRow {
   created_at: string
 }
 
-const COLUMNS_SQL = 'id,board_id,title,description,priority,due_date,column,labels,position,created_at'
+const COLUMNS_SQL = 'id,board_id,title,description,assignee,priority,due_date,column,labels,position,created_at'
 
 export const fromRow = (r: CardRow): CardData => ({
   id: r.id,
   boardId: r.board_id,
   title: r.title,
   description: r.description,
+  assignee: r.assignee ?? '',
   priority: r.priority,
   dueDate: r.due_date ?? '',
   column: r.column,
@@ -34,6 +36,7 @@ const toRow = (c: CardData) => ({
   board_id: c.boardId,
   title: c.title,
   description: c.description,
+  assignee: c.assignee,
   priority: c.priority,
   due_date: c.dueDate || null,
   column: c.column,
@@ -59,10 +62,10 @@ export async function insertCards(cards: CardData[]) {
 }
 
 export async function updateCard(card: CardData) {
-  const { title, description, priority, due_date, column, labels, position } = toRow(card)
+  const { title, description, assignee, priority, due_date, column, labels, position } = toRow(card)
   const { error } = await supabase
     .from('cards')
-    .update({ title, description, priority, due_date, column, labels, position })
+    .update({ title, description, assignee, priority, due_date, column, labels, position })
     .eq('id', card.id)
   if (error) throw error
 }

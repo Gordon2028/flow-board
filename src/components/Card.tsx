@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Badge, Tag } from './ui'
+import { Avatar, Badge, Tag } from './ui'
 import { COLUMNS, type CardData, type ColumnId } from '../types'
 import { formatDue, isOverdue } from '../lib/dueDate'
 import './Card.css'
@@ -122,6 +122,13 @@ export default function Card({ card, index, count, onOpen, onMove, onReorder }: 
           {card.labels.map((l) => (
             <Tag key={l} label={l} />
           ))}
+        </div>
+      )}
+      {card.assignee && (
+        <div className="task-card-assignee">
+          <Avatar name={card.assignee} />
+          <span className="sr-only">Assigned to </span>
+          <span className="task-card-assignee-name">{card.assignee}</span>
         </div>
       )}
     </article>

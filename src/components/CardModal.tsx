@@ -6,7 +6,7 @@ import { COLUMNS, PRIORITIES, type CardData, type ColumnId, type Priority } from
 import { PRESET_LABELS } from '../lib/labels'
 import { getErrorMessage } from '../lib/errors'
 
-export type CardFormValues = Pick<CardData, 'title' | 'description' | 'priority' | 'dueDate' | 'labels' | 'column'>
+export type CardFormValues = Pick<CardData, 'title' | 'description' | 'assignee' | 'priority' | 'dueDate' | 'labels' | 'column'>
 
 const isPriority = (v: string): v is Priority => PRIORITIES.some((p) => p === v)
 const isColumn = (v: string): v is ColumnId => COLUMNS.some((c) => c.id === v)
@@ -27,6 +27,7 @@ interface Props {
 export default function CardModal({ initial, boardLabels = [], defaultColumn = 'todo', onSave, onClose, onDelete }: Props) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
+  const [assignee, setAssignee] = useState(initial?.assignee ?? '')
   const [priority, setPriority] = useState<Priority>(initial?.priority ?? 'Medium')
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? '')
   const [labels, setLabels] = useState<string[]>(initial?.labels ?? [])
@@ -43,6 +44,7 @@ export default function CardModal({ initial, boardLabels = [], defaultColumn = '
   const dirty =
     title !== (initial?.title ?? '') ||
     description !== (initial?.description ?? '') ||
+    assignee !== (initial?.assignee ?? '') ||
     priority !== (initial?.priority ?? 'Medium') ||
     dueDate !== (initial?.dueDate ?? '') ||
     column !== (initial?.column ?? defaultColumn) ||
@@ -67,7 +69,7 @@ export default function CardModal({ initial, boardLabels = [], defaultColumn = '
     setTitleError('')
     setError('')
     try {
-      await onSave({ title: title.trim(), description: description.trim(), priority, dueDate, labels, column })
+      await onSave({ title: title.trim(), description: description.trim(), assignee: assignee.trim(), priority, dueDate, labels, column })
     } catch (err) {
       setError(getErrorMessage(err, 'Could not save the card.'))
       setBusy(false)
@@ -107,6 +109,15 @@ export default function CardModal({ initial, boardLabels = [], defaultColumn = '
         </Field>
         <Field label="Description" variant="small">
           <Textarea maxLength={5000} placeholder="Add a description..." value={description} onChange={(e) => setDescription(e.target.value)} />
+        </Field>
+        <Field label="Assignee" variant="small">
+          <Input
+            maxLength={80}
+            autoComplete="off"
+            placeholder="Who is responsible?"
+            value={assignee}
+            onChange={(e) => setAssignee(e.target.value)}
+          />
         </Field>
         <div className="ui-field ui-field-small" role="group" aria-labelledby={labelsId}>
           <span id={labelsId} className="ui-field-label">Labels</span>
