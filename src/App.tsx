@@ -4,8 +4,10 @@ import { supabase } from './lib/supabase'
 import { useRoute } from './lib/useRoute'
 import Announcer from './components/Announcer'
 import LoginPage from './pages/LoginPage'
-import BoardsPage from './pages/BoardsPage'
-import BoardView from './pages/BoardView'
+
+// Signed-in screens load on demand, so the public sign-in page ships less JavaScript.
+const BoardsPage = lazy(() => import('./pages/BoardsPage'))
+const BoardView = lazy(() => import('./pages/BoardView'))
 
 // The design-system showcase is a development tool; it is not shipped to or reachable in production builds.
 const DesignSystemPage = import.meta.env.DEV ? lazy(() => import('./pages/DesignSystemPage')) : null
@@ -66,12 +68,21 @@ export default function App() {
     page = <LoginPage />
   } else {
     const email = session.user.email ?? ''
-    page =
-      route.name === 'board' ? (
-        <BoardView key={route.id} boardId={route.id} email={email} onSignOut={signOut} />
-      ) : (
-        <BoardsPage email={email} userId={session.user.id} onSignOut={signOut} />
-      )
+    page = (
+      <Suspense
+        fallback={
+          <main id="main-content" tabIndex={-1}>
+            <p className="status" role="status">Loading…</p>
+          </main>
+        }
+      >
+        {route.name === 'board' ? (
+          <BoardView key={route.id} boardId={route.id} email={email} onSignOut={signOut} />
+        ) : (
+          <BoardsPage email={email} userId={session.user.id} onSignOut={signOut} />
+        )}
+      </Suspense>
+    )
   }
 
   return (

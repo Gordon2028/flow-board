@@ -14,7 +14,8 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  usePageTitle(mode === 'signin' ? 'Sign in' : 'Sign up')
+  // The sign-in screen is the public landing page, so its title carries the keywords.
+  usePageTitle('Simple Kanban boards for tasks and projects')
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
