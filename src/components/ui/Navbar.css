@@ -15,6 +15,7 @@
 .ui-subnav-title:hover { border-color: var(--color-border); background: var(--color-bg-subtle); }
 .ui-subnav-title:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .ui-subnav-edit { font-size: var(--font-size-xl); line-height: 36px; font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-xl); min-width: 0; width: min(480px, 100%); padding: 0 var(--space-2); background: var(--color-bg-focus); border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text); }
+.ui-subnav-actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 .ui-subnav-meta { font-size: var(--font-size-sm); color: var(--color-text-muted); }
 
 @media (max-width: 768px) {

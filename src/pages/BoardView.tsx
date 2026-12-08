@@ -3,7 +3,7 @@ import { COLUMNS, type BoardData, type CardData, type ColumnId } from '../types'
 import { supabase } from '../lib/supabase'
 import { fetchBoard, renameBoard } from '../lib/boardsApi'
 import { fetchCards, fromRow, insertCards, moveCardTo, removeCard, updateCard, type CardRow } from '../lib/cardsApi'
-import { Button, Navbar, SearchInput, SubNavbar, Tag } from '../components/ui'
+import { Button, Icon, Navbar, SearchInput, SubNavbar, Tag } from '../components/ui'
 import { endPosition, positionBetween, sortCards } from '../lib/order'
 import { matchesQuery } from '../lib/filterCards'
 import { collectLabels, matchesLabels } from '../lib/labels'
@@ -254,7 +254,22 @@ export default function BoardView({ boardId, email, onSignOut }: Props) {
   return (
     <div className="page">
       <Navbar email={email} onSignOut={onSignOut} />
-      <SubNavbar title={board?.name ?? '…'} meta={`${COLUMNS.length} columns`} onRename={board ? renameThisBoard : undefined} />
+      <SubNavbar
+        title={board?.name ?? '…'}
+        meta={`${COLUMNS.length} columns`}
+        onRename={board ? renameThisBoard : undefined}
+        actions={
+          board && (
+            <Button
+              variant="primary"
+              icon={<Icon name="plus-white" />}
+              onClick={() => setModal({ mode: 'new', column: COLUMNS[0]?.id ?? 'backlog', title: '' })}
+            >
+              New card
+            </Button>
+          )
+        }
+      />
       <main className="board-main" id="main-content" tabIndex={-1}>
         <div className="board-toolbar">
           <SearchInput

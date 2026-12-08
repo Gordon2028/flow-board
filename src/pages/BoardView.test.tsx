@@ -119,6 +119,19 @@ describe('board: creating cards', () => {
     expect(card?.querySelector('.ui-avatar')).toHaveTextContent('S')
   })
 
+  it('has a New card button in the board toolbar that opens a blank form for the first column', async () => {
+    const { user } = await renderBoard()
+    const toolbar = screen.getByRole('region', { name: 'Board details' })
+    await user.click(within(toolbar).getByRole('button', { name: 'New card' }))
+    const dialog = await screen.findByRole('dialog', { name: 'New card' })
+    expect(within(dialog).getByLabelText(/^Name/)).toHaveValue('')
+    expect(within(dialog).getByLabelText('Status')).toHaveValue('backlog')
+    await user.type(within(dialog).getByLabelText(/^Name/), 'From the toolbar')
+    await user.click(within(dialog).getByRole('button', { name: 'Add card' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(fake.db.cards.find((c) => c.title === 'From the toolbar')).toMatchObject({ column: 'backlog', board_id: 'b1' })
+  })
+
   it('preselects the column the form was opened from', async () => {
     const { user } = await renderBoard()
     await user.click(column('in-progress').getByRole('button', { name: /Add with details/ }))
